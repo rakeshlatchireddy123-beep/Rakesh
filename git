@@ -1,0 +1,545 @@
+import { useState } from "react";
+
+const sections = [
+  {
+    id: "intro",
+    icon: "ti-git-branch",
+    title: "Git vs GitHub — What's the difference?",
+    color: "#0C447C",
+    bg: "#E6F1FB",
+    content: [
+      {
+        type: "comparison",
+        items: [
+          {
+            label: "Git",
+            icon: "ti-terminal-2",
+            desc: "A Version Control System (VCS) installed on your computer. It tracks every change you make to files, saves history, and lets you go back to any previous version. Works completely offline.",
+            example: "Like Microsoft Word's 'Track Changes' — but for your entire project folder."
+          },
+          {
+            label: "GitHub",
+            icon: "ti-brand-github",
+            desc: "A website that hosts your Git repository online (remote). It's like Google Drive, but for code. Others can view, copy, and contribute to your project. It's free and open source.",
+            example: "GitLab, Bitbucket, Azure DevOps — all do the same job as GitHub."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "flow",
+    icon: "ti-topology-ring-3",
+    title: "The 4 Key Areas — How Git works",
+    color: "#3B6D11",
+    bg: "#EAF3DE",
+    content: [
+      {
+        type: "flow",
+        steps: [
+          {
+            number: "1",
+            name: "Working Directory",
+            icon: "ti-folder-open",
+            color: "#E6F1FB",
+            textColor: "#0C447C",
+            desc: "Your actual project folder on your PC. Any file you create or edit starts here. Git sees them as 'untracked' until you tell it to watch them.",
+            cmd: "git init",
+            cmdDesc: "Run once to turn a folder into a Git project"
+          },
+          {
+            number: "2",
+            name: "Staging Area",
+            icon: "ti-clipboard-list",
+            color: "#EEEDFE",
+            textColor: "#3C3489",
+            desc: "A preparation zone. You pick exactly which files you want to save in the next snapshot. Think of it like putting items in a bag before checking out at a store.",
+            cmd: "git add example.txt",
+            cmdDesc: "Move file from Working Directory → Staging Area"
+          },
+          {
+            number: "3",
+            name: "Local Repository",
+            icon: "ti-device-desktop",
+            color: "#EAF3DE",
+            textColor: "#27500A",
+            desc: "Your personal save history on your own PC. When you commit, Git takes a permanent snapshot of your staged files and stores it here with a message.",
+            cmd: 'git commit -m "added login feature"',
+            cmdDesc: "Save staged files to Local Repository with a message"
+          },
+          {
+            number: "4",
+            name: "Remote Repository",
+            icon: "ti-cloud",
+            color: "#FAEEDA",
+            textColor: "#633806",
+            desc: "The online version of your project hosted on GitHub. You push your local commits here so your team can access them.",
+            cmd: "git push origin main",
+            cmdDesc: "Upload Local Repository → GitHub (Remote)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "commands",
+    icon: "ti-terminal",
+    title: "Essential Commands — With real examples",
+    color: "#533B7F",
+    bg: "#EEEDFE",
+    content: [
+      {
+        type: "commands",
+        groups: [
+          {
+            group: "Setup",
+            items: [
+              { cmd: "git init", desc: "Initialize a Git repo in a folder. Run this first in any new project folder." },
+              { cmd: "git status", desc: "Check which files are untracked, staged, or modified. Use this constantly." },
+              { cmd: "git clone <URL>", desc: "Download a GitHub project to your computer. Creates a folder automatically." }
+            ]
+          },
+          {
+            group: "Saving Changes",
+            items: [
+              { cmd: "git add filename.txt", desc: "Stage one specific file." },
+              { cmd: "git add .", desc: "Stage ALL changed files at once. (The dot means 'everything')" },
+              { cmd: 'git commit -m "your message"', desc: "Take a snapshot. The -m flag adds your message. Always write a clear message." }
+            ]
+          },
+          {
+            group: "Branches",
+            items: [
+              { cmd: "git branch", desc: "List all branches. The one with * is your current branch." },
+              { cmd: "git checkout -b feature-login", desc: "Create a new branch called 'feature-login' and switch to it. -b = new branch." },
+              { cmd: "git checkout main", desc: "Switch back to the main branch." },
+              { cmd: "git merge feature-login", desc: "Merge your feature branch into main (run this from main)." }
+            ]
+          },
+          {
+            group: "Remote / GitHub",
+            items: [
+              { cmd: "git remote add origin <URL>", desc: "Connect your local repo to GitHub for the first time." },
+              { cmd: "git push origin main", desc: "Upload your commits to GitHub." },
+              { cmd: "git pull origin main", desc: "Download latest changes from GitHub to your computer." },
+              { cmd: "git clone <URL>", desc: "Copy an entire GitHub project to your PC." }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "branches",
+    icon: "ti-git-branch-2",
+    title: "Branches — Team Collaboration Explained",
+    color: "#993C1D",
+    bg: "#FAECE7",
+    content: [
+      {
+        type: "text",
+        body: "Imagine you're working on a software project with 10 developers. Everyone working directly on the same file would be chaos. Branches solve this.",
+        highlight: true
+      },
+      {
+        type: "analogy",
+        items: [
+          {
+            icon: "ti-tree",
+            title: "The Tree Analogy",
+            body: "Main/Master branch = the main trunk. Each developer creates their own branch = a separate tree limb. They work independently without touching the trunk. When done, the Team Lead reviews and merges their branch back into main."
+          },
+          {
+            icon: "ti-users",
+            title: "Real office example",
+            body: "Dev A works on 'feature/login-page'. Dev B works on 'fix/payment-bug'. Dev C works on 'feature/dashboard'. All three work simultaneously without conflict. Team Lead merges each into main after review."
+          }
+        ]
+      },
+      {
+        type: "steps",
+        label: "Branch workflow — step by step",
+        items: [
+          "Start from main: git checkout main",
+          "Create your branch: git checkout -b feature/your-task",
+          "Make changes, add & commit your code",
+          "Push to GitHub: git push origin feature/your-task",
+          "Open a Pull Request on GitHub for review",
+          "Team Lead approves → merged into main"
+        ]
+      }
+    ]
+  },
+  {
+    id: "merge",
+    icon: "ti-git-merge",
+    title: "Merge Conflicts — What & How to fix",
+    color: "#A32D2D",
+    bg: "#FCEBEB",
+    content: [
+      {
+        type: "text",
+        body: "A merge conflict happens when two people edit the same line of the same file on different branches. Git doesn't know which version to keep — so it asks YOU to decide.",
+        highlight: true
+      },
+      {
+        type: "analogy",
+        items: [
+          {
+            icon: "ti-alert-triangle",
+            title: "When does it happen?",
+            body: "Dev A changes line 5 of login.js to say 'Welcome Rakesh'. Dev B changes the same line 5 to say 'Hello User'. When merging: Git finds both changes on the same line and raises a conflict. It marks the file with <<<<<<< and >>>>>>> symbols."
+          },
+          {
+            icon: "ti-tool",
+            title: "How to fix it",
+            body: "Open the conflicted file. You'll see both versions shown. Manually delete the version you don't want. Remove the conflict marker lines (<<<, ===, >>>). Then run: git add . and git commit. Conflict resolved."
+          }
+        ]
+      },
+      {
+        type: "code",
+        label: "What a conflict looks like in code",
+        lines: [
+          "<<<<<<< HEAD (your branch)",
+          'console.log("Welcome Rakesh");',
+          "=======",
+          'console.log("Hello User");',
+          ">>>>>>> feature/login (their branch)",
+          "",
+          "→ You keep ONE version, delete the rest, then commit."
+        ]
+      }
+    ]
+  },
+  {
+    id: "industries",
+    icon: "ti-building-skyscraper",
+    title: "Real-World Industry Use",
+    color: "#0F6E56",
+    bg: "#E1F5EE",
+    content: [
+      {
+        type: "industries",
+        items: [
+          {
+            industry: "IT / Software",
+            icon: "ti-code",
+            color: "#E6F1FB",
+            textColor: "#0C447C",
+            use: "Every software company uses Git daily. Developers commit code, test on branches, merge after review. GitHub Actions can auto-deploy code when merged to main.",
+            example: "Microsoft, Google, Amazon — all use Git internally."
+          },
+          {
+            industry: "Cybersecurity / GRC",
+            icon: "ti-shield-lock",
+            color: "#EEEDFE",
+            textColor: "#3C3489",
+            use: "Security teams version-control their policy documents, audit scripts, and compliance checklists. Any change to a security policy is tracked with who changed it, when, and why — perfect for ISO 27001 evidence.",
+            example: "Terraform scripts for cloud infra, Ansible playbooks, IaC security configs — all in Git."
+          },
+          {
+            industry: "TPRM / VRM (Your field!)",
+            icon: "ti-checklist",
+            color: "#EAF3DE",
+            textColor: "#27500A",
+            use: "Vendor assessment scripts, risk scoring models, and questionnaire templates are stored in Git. Changes are tracked, reviewed, and versioned. Teams collaborate on risk frameworks without overwriting each other.",
+            example: "UpGuard integration scripts, vendor onboarding automation — version-controlled in GitHub."
+          },
+          {
+            industry: "Finance / Banking",
+            icon: "ti-building-bank",
+            color: "#FAEEDA",
+            textColor: "#633806",
+            use: "Banks version-control their trading algorithms, risk models, and compliance automation. Every line change is auditable — crucial for regulatory requirements.",
+            example: "JP Morgan, Goldman Sachs have thousands of internal GitHub repositories."
+          },
+          {
+            industry: "Healthcare",
+            icon: "ti-heart-rate-monitor",
+            color: "#FAECE7",
+            textColor: "#712B13",
+            use: "Hospital systems version-control their EHR integrations, data pipelines, and HIPAA compliance scripts.",
+            example: "Epic Systems, patient data pipeline scripts managed in Git."
+          },
+          {
+            industry: "Open Source Projects",
+            icon: "ti-world",
+            color: "#E1F5EE",
+            textColor: "#085041",
+            use: "The entire open-source world runs on GitHub. Millions of developers contribute to projects they don't own. Pull Requests let anyone propose improvements.",
+            example: "Linux kernel, Python, React — all publicly available on GitHub."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "pullrequest",
+    icon: "ti-git-pull-request",
+    title: "Pull Request (PR) — How teams review code",
+    color: "#185FA5",
+    bg: "#E6F1FB",
+    content: [
+      {
+        type: "text",
+        body: "A Pull Request is a formal request on GitHub saying: 'I've made changes on my branch — please review and merge into main.' It's the core of team collaboration on GitHub.",
+        highlight: true
+      },
+      {
+        type: "steps",
+        label: "PR lifecycle",
+        items: [
+          "Developer finishes work on their branch",
+          "Pushes branch to GitHub",
+          "Opens a Pull Request on GitHub UI",
+          "Team Lead / Senior Dev reviews the code",
+          "Comments, suggestions, or approval given",
+          "Approved → Merged into main → Branch deleted"
+        ]
+      },
+      {
+        type: "analogy",
+        items: [
+          {
+            icon: "ti-file-check",
+            title: "As a Risk Analyst, think of it like",
+            body: "A PR is like submitting a risk assessment report for manager sign-off. You do the work (commit), submit for review (pull request), manager reviews and approves (merge), and the final version becomes official (merged into main)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "security",
+    icon: "ti-shield",
+    title: "Git & Security — GRC Relevance",
+    color: "#533B7F",
+    bg: "#EEEDFE",
+    content: [
+      {
+        type: "text",
+        body: "As a Risk Analyst with ISO 27001 and TPRM experience, Git is directly relevant to your work. Here's why:",
+        highlight: false
+      },
+      {
+        type: "steps",
+        label: "Security & compliance benefits",
+        items: [
+          "Audit trail: every commit records WHO changed WHAT and WHEN — perfect for ISO 27001 evidence of change management",
+          "Access control: GitHub lets you restrict who can push to main — enforcing segregation of duties",
+          ".gitignore: prevents secrets (passwords, API keys) from being accidentally committed",
+          "Branch protection rules: require PR reviews before merging — a 4-eyes principle for code",
+          "Private repositories: keep sensitive scripts (vendor assessment tools, risk models) confidential",
+          "GitHub Security Alerts: automatically warns you if a dependency has a known vulnerability (CVE)"
+        ]
+      }
+    ]
+  }
+];
+
+export default function GitNotes() {
+  const [active, setActive] = useState("intro");
+  const section = sections.find(s => s.id === active);
+
+  return (
+    <div style={{ fontFamily: "var(--font-sans)", maxWidth: 680, margin: "0 auto", padding: "1rem 0" }}>
+      <h2 className="sr-only">Complete Git and GitHub Notes by Rakesh</h2>
+
+      <div style={{ marginBottom: "1.5rem" }}>
+        <p style={{ fontSize: 13, color: "var(--color-text-secondary)", margin: "0 0 4px" }}>Study Notes</p>
+        <h1 style={{ fontSize: 22, fontWeight: 500, margin: 0 }}>Git & GitHub — Complete Guide</h1>
+        <p style={{ fontSize: 14, color: "var(--color-text-secondary)", marginTop: 6 }}>Tap any topic below to read it</p>
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: "1.5rem" }}>
+        {sections.map(s => (
+          <button
+            key={s.id}
+            onClick={() => setActive(s.id)}
+            style={{
+              display: "flex", alignItems: "center", gap: 6,
+              padding: "6px 14px", borderRadius: "var(--border-radius-md)",
+              border: active === s.id ? `2px solid ${s.color}` : "0.5px solid var(--color-border-tertiary)",
+              background: active === s.id ? s.bg : "var(--color-background-primary)",
+              color: active === s.id ? s.color : "var(--color-text-secondary)",
+              fontWeight: active === s.id ? 500 : 400, fontSize: 13, cursor: "pointer"
+            }}
+          >
+            <i className={`ti ${s.icon}`} aria-hidden="true" style={{ fontSize: 15 }}></i>
+            {s.title.split("—")[0].trim()}
+          </button>
+        ))}
+      </div>
+
+      <div style={{
+        background: "var(--color-background-primary)",
+        border: "0.5px solid var(--color-border-tertiary)",
+        borderRadius: "var(--border-radius-lg)",
+        padding: "1.25rem"
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: "1rem", borderBottom: "0.5px solid var(--color-border-tertiary)", paddingBottom: "1rem" }}>
+          <div style={{ width: 36, height: 36, borderRadius: "var(--border-radius-md)", background: section.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <i className={`ti ${section.icon}`} style={{ fontSize: 18, color: section.color }} aria-hidden="true"></i>
+          </div>
+          <h2 style={{ fontSize: 18, fontWeight: 500, margin: 0 }}>{section.title}</h2>
+        </div>
+
+        {section.content.map((block, bi) => (
+          <div key={bi}>
+            {block.type === "comparison" && (
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                {block.items.map((item, i) => (
+                  <div key={i} style={{ background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "1rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                      <i className={`ti ${item.icon}`} style={{ fontSize: 20, color: section.color }} aria-hidden="true"></i>
+                      <span style={{ fontWeight: 500, fontSize: 16 }}>{item.label}</span>
+                    </div>
+                    <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--color-text-primary)", margin: "0 0 10px" }}>{item.desc}</p>
+                    <p style={{ fontSize: 12, color: "var(--color-text-secondary)", margin: 0, background: "var(--color-background-primary)", padding: "6px 10px", borderRadius: "var(--border-radius-md)", borderLeft: `3px solid ${section.color}` }}>
+                      💡 {item.example}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {block.type === "flow" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {block.steps.map((step, i) => (
+                  <div key={i}>
+                    <div style={{ display: "flex", gap: 12, alignItems: "flex-start", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "1rem" }}>
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: step.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        <i className={`ti ${step.icon}`} style={{ fontSize: 16, color: step.textColor }} aria-hidden="true"></i>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                          <span style={{ fontSize: 12, fontWeight: 500, background: step.color, color: step.textColor, padding: "2px 8px", borderRadius: 20 }}>Area {step.number}</span>
+                          <span style={{ fontWeight: 500, fontSize: 15 }}>{step.name}</span>
+                        </div>
+                        <p style={{ fontSize: 14, color: "var(--color-text-secondary)", margin: "0 0 8px", lineHeight: 1.6 }}>{step.desc}</p>
+                        <code style={{ fontSize: 12, background: "var(--color-background-primary)", padding: "4px 8px", borderRadius: "var(--border-radius-md)", color: "var(--color-text-info)", border: "0.5px solid var(--color-border-tertiary)" }}>
+                          {step.cmd}
+                        </code>
+                        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", marginLeft: 8 }}>{step.cmdDesc}</span>
+                      </div>
+                    </div>
+                    {i < block.steps.length - 1 && (
+                      <div style={{ display: "flex", justifyContent: "center", padding: "4px 0" }}>
+                        <i className="ti ti-arrow-down" style={{ fontSize: 16, color: "var(--color-text-tertiary)" }} aria-hidden="true"></i>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {block.type === "commands" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                {block.groups.map((g, gi) => (
+                  <div key={gi}>
+                    <p style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-secondary)", margin: "0 0 8px", textTransform: "uppercase", letterSpacing: "0.05em" }}>{g.group}</p>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      {g.items.map((item, ii) => (
+                        <div key={ii} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "10px 12px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)" }}>
+                          <code style={{ fontSize: 12, color: section.color, background: "var(--color-background-primary)", padding: "3px 8px", borderRadius: "var(--border-radius-md)", border: "0.5px solid var(--color-border-tertiary)", whiteSpace: "nowrap", flexShrink: 0 }}>
+                            {item.cmd}
+                          </code>
+                          <span style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.5 }}>{item.desc}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {block.type === "text" && (
+              <p style={{
+                fontSize: 15, lineHeight: 1.7, margin: "0 0 1rem",
+                padding: block.highlight ? "12px 16px" : 0,
+                background: block.highlight ? section.bg : "transparent",
+                borderRadius: block.highlight ? "var(--border-radius-md)" : 0,
+                borderLeft: block.highlight ? `3px solid ${section.color}` : "none",
+                color: "var(--color-text-primary)"
+              }}>
+                {block.body}
+              </p>
+            )}
+
+            {block.type === "analogy" && (
+              <div style={{ display: "grid", gridTemplateColumns: block.items.length === 1 ? "1fr" : "1fr 1fr", gap: 12, marginBottom: "1rem" }}>
+                {block.items.map((item, i) => (
+                  <div key={i} style={{ background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "1rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                      <i className={`ti ${item.icon}`} style={{ fontSize: 18, color: section.color }} aria-hidden="true"></i>
+                      <span style={{ fontWeight: 500, fontSize: 14 }}>{item.title}</span>
+                    </div>
+                    <p style={{ fontSize: 13, color: "var(--color-text-secondary)", margin: 0, lineHeight: 1.6 }}>{item.body}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {block.type === "steps" && (
+              <div style={{ marginBottom: "1rem" }}>
+                <p style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-secondary)", margin: "0 0 8px" }}>{block.label}</p>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {block.items.map((step, i) => (
+                    <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 12px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)" }}>
+                      <span style={{ width: 22, height: 22, borderRadius: "50%", background: section.bg, color: section.color, fontSize: 12, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        {i + 1}
+                      </span>
+                      <span style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{step}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {block.type === "code" && (
+              <div style={{ marginBottom: "1rem" }}>
+                <p style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-secondary)", margin: "0 0 8px" }}>{block.label}</p>
+                <div style={{ background: "#1e1e1e", borderRadius: "var(--border-radius-md)", padding: "1rem", overflowX: "auto" }}>
+                  {block.lines.map((line, i) => (
+                    <div key={i} style={{
+                      fontSize: 13, fontFamily: "var(--font-mono)", lineHeight: 1.8,
+                      color: line.startsWith("<<<<") || line.startsWith(">>>>") ? "#f97583"
+                        : line.startsWith("=====") ? "#e1e4e8"
+                        : line.startsWith("→") ? "#9ecbff"
+                        : "#e1e4e8"
+                    }}>
+                      {line || " "}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {block.type === "industries" && (
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                {block.items.map((item, i) => (
+                  <div key={i} style={{ background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "1rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                      <div style={{ width: 28, height: 28, borderRadius: "var(--border-radius-md)", background: item.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <i className={`ti ${item.icon}`} style={{ fontSize: 15, color: item.textColor }} aria-hidden="true"></i>
+                      </div>
+                      <span style={{ fontWeight: 500, fontSize: 14 }}>{item.industry}</span>
+                    </div>
+                    <p style={{ fontSize: 13, color: "var(--color-text-secondary)", margin: "0 0 8px", lineHeight: 1.6 }}>{item.use}</p>
+                    <p style={{ fontSize: 12, color: "var(--color-text-tertiary)", margin: 0, fontStyle: "italic" }}>e.g. {item.example}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <p style={{ fontSize: 12, color: "var(--color-text-tertiary)", textAlign: "center", marginTop: "1rem" }}>
+        Notes compiled for Rakesh · Risk Analyst · GRC / TPRM / ISO 27001
+      </p>
+    </div>
+  );
+}
+c
